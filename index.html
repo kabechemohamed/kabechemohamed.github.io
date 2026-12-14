@@ -158,15 +158,18 @@ nav.solid .links a{color:var(--ink)}
 
 /* qualites */
 .qual{background:var(--deep);color:#fff}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:44px}
-.q{background:#ffffff14;border-radius:20px;padding:24px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;transition:background .3s,transform .3s}
-.q:hover{background:var(--coral);transform:translateY(-6px) rotate(-1deg)}
-.q b{font-family:"JetBrains Mono",monospace;font-size:14px;color:#c9ccff;font-weight:500}
-.q:hover b{color:#fff}
-.q p{margin:0;font-size:21px;font-weight:700;font-stretch:110%;line-height:1.2}
-.lang{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px;align-items:center}
-.lang span{border:2px solid #fff;border-radius:999px;padding:10px 20px;font-weight:700}
-.lang em{font-style:normal;color:#c9ccff;margin-right:6px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:44px}
+.q{position:relative;background:#ffffff14;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:14px;transition:background .3s,transform .3s;overflow:hidden}
+.q:hover{background:var(--coral);transform:translateY(-6px)}
+.q svg{width:48px;height:48px;flex:none;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;padding:10px;border-radius:14px;background:#ffffff1f;transition:transform .4s,background .3s}
+.q:hover svg{transform:rotate(-8deg) scale(1.12);background:#ffffff33}
+.q h3{font-size:22px;font-stretch:110%;line-height:1.2;margin:0;min-height:2.4em}
+.q small{display:block;font-size:13px;font-weight:700;color:#c9ccff;border-top:1px solid #ffffff2e;padding-top:14px}
+.q:hover small{color:#fff;border-color:#ffffff66}
+.q p{margin:0;font-size:16px;line-height:1.5;color:#e4e6ff}
+.q:hover p{color:#fff}
+.q .lg{display:flex;flex-wrap:wrap;gap:10px}
+.q .lg span{border:2px solid #fff;border-radius:999px;padding:8px 18px;font-weight:700}
 
 /* contact ticket */
 .ticket{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);background:var(--blue);color:#fff;border-radius:26px;margin-top:44px;position:relative;transition:transform .2s;box-shadow:0 40px 80px -40px #1d27d6aa}
@@ -268,7 +271,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <section class="qual" id="qualites"><div class="wrap">
   <div class="rv"><div class="kicker">Qualités</div><h2>Ce que j'apporte à une équipe</h2></div>
   <div class="qgrid" id="qgrid"></div>
-  <div class="lang rv"><em>Langues</em><span>Français</span><span>Anglais</span></div>
 </div></section>
 
 <section id="contact"><div class="wrap">
@@ -421,9 +423,22 @@ function sel(m){const was=m.classList.contains('sel');mls.forEach(x=>{x.classLis
 mls.forEach(m=>{m.addEventListener('click',()=>sel(m));m.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel(m)}})});
 
 /* ---------- qualities ---------- */
-const QK=['rigueur','autonomie','équipe','communication','veille'];
-const Q=['Rigueur et capacité d’analyse','Autonomie','Travail en équipe','Communication avec les métiers','Veille technologique active'];
-document.getElementById('qgrid').innerHTML=Q.map((q,i)=>`<div class="q rv" style="transition-delay:${i*.07}s"><b>${esc(QK[i])}</b><p>${esc(q)}</p></div>`).join('');
+const IC={
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ team:'<circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8 8.5l2.5 6M16 8.5l-2.5 6M8.5 7h7"/>',
+ talk:'<path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M15 9h5v7h-1v3l-3-3h-4v-3"/>',
+ radar:'<circle cx="12" cy="12" r="2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'};
+const Q=[
+ {i:'search',t:'Rigueur et capacité d’analyse',p:'Étude de la pertinence des applications déployées sur Kubernetes au regard des bonnes pratiques, analyse de code et débogage.'},
+ {i:'compass',t:'Autonomie',p:'Migration d’un programme de collecte de données du C# vers Java, avec traitement parallèle des données de plusieurs centaines de capteurs.'},
+ {i:'team',t:'Travail en équipe',p:'Évaluation des solutions cloud les plus adaptées, main dans la main avec les équipes d’ingénierie et de développement.'},
+ {i:'talk',t:'Communication avec les métiers',p:'Recueil des besoins métiers, rédaction des spécifications et démonstrations régulières. Accompagnement des équipes dans leur montée en compétences sur le cloud.'},
+ {i:'radar',t:'Veille technologique active',p:'Proof of concept sur l’IA générative dans le cloud : développement et test de plusieurs technologies pour des solutions métier.'}
+];
+document.getElementById('qgrid').innerHTML=Q.map((q,i)=>`<div class="q rv" style="transition-delay:${i*.07}s"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[q.i]}</svg><h3>${esc(q.t)}</h3><small>En pratique</small><p>${esc(q.p)}</p></div>`).join('')
+ +`<div class="q rv" style="transition-delay:.35s"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.globe}</svg><h3>Langues</h3><small>Je travaille en</small><div class="lg"><span>Français</span><span>Anglais</span></div></div>`;
 
 /* ---------- reveal + counters ---------- */
 function count(el){const n=+el.dataset.n;if(reduce){el.textContent=n;return}const s=n>100?n-30:0,t0=performance.now();
